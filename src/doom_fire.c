@@ -59,7 +59,7 @@ void initialize_fire_pixel_color(void) {
 }
 
 void update_fire_pixel_color(void) {
-    for (int y = FIRE_HEIGHT; y >= 0; y--) {
+    for (int y = FIRE_HEIGHT - 2; y >= 0; y--) {
         for (int x = 0; x < FIRE_WIDTH; x++) {
             int below_pixel_color = fire_pixel_color[y + 1][x];
 
@@ -83,7 +83,11 @@ void update_fire_pixel_color(void) {
 }
 
 void render_fire_pixel_color(void) {
-
+  for (int y = FIRE_HEIGHT - 1; y >= 0; y--) {
+    for (int x = 0; x < FIRE_WIDTH; x++) {
+      DrawRectangle(x, y, 1, 1, color_pallete[fire_pixel_color[y][x]];
+    }
+  }
 }
 
 int main(void) {
