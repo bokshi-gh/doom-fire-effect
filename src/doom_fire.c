@@ -5,13 +5,14 @@
 
 #define FIRE_WIDTH  320
 #define FIRE_HEIGHT 180
-
-#define SCALE 4
+#define SCALE       4
 
 #define WINDOW_WIDTH  (FIRE_WIDTH * SCALE)
 #define WINDOW_HEIGHT (FIRE_HEIGHT * SCALE)
 
-const unsigned char fire_palette[][3] = {
+static int fire[FIRE_HEIGHT][FIRE_WIDTH];
+
+static const unsigned char fire_palette[][3] = {
     {7,7,7},       {31,7,7},     {47,15,7},    {71,15,7},     {87,23,7},
     {103,31,7},    {119,31,7},   {143,39,7},   {159,47,7},    {175,63,7},
     {191,71,7},    {199,71,7},   {223,79,7},   {223,87,7},    {223,87,7},
@@ -24,9 +25,7 @@ const unsigned char fire_palette[][3] = {
 
 #define PALETTE_SIZE (sizeof(fire_palette) / sizeof(fire_palette[0]))
 
-int fire[FIRE_HEIGHT][FIRE_WIDTH];
-
-void initialize_fire(void)
+static void initialize_fire(void)
 {
     for (int y = 0; y < FIRE_HEIGHT; y++) {
         for (int x = 0; x < FIRE_WIDTH; x++) {
@@ -34,18 +33,23 @@ void initialize_fire(void)
         }
     }
 
-    // Bottom row is the fire source.
+    // Bottom row acts as the fire source.
     for (int x = 0; x < FIRE_WIDTH; x++) {
         fire[FIRE_HEIGHT - 1][x] = PALETTE_SIZE - 1;
     }
 }
 
-void update_fire(void)
+static void update_fire(void)
 {
-    for (int y = FIRE_HEIGHT - 2; y >= 0; y--) {
+    for (int y = FIRE_HEIGHT - 1; y > 0; y--) {
         for (int x = 0; x < FIRE_WIDTH; x++) {
 
-            int below_intensity = fire[y + 1][x];
+            int intensity = fire[y][x];
+
+            if (intensity == 0) {
+                fire[y - 1][x] = 0;
+                continue;
+            }
 
             // Random horizontal displacement.
             int drift = rand() % 3;
@@ -57,19 +61,15 @@ void update_fire(void)
             if (new_x >= FIRE_WIDTH)
                 new_x = FIRE_WIDTH - 1;
 
-            // Random heat reduction.
-            int decay = (rand() % 3 == 0) ? 1 : 0;
-            int intensity = below_intensity - decay;
+            // Heat reduction.
+            int decay = drift & 1;
 
-            if (intensity < 0)
-                intensity = 0;
-
-            fire[y][new_x] = intensity;
+            fire[y - 1][new_x] = intensity - decay;
         }
     }
 }
 
-void render_fire(void)
+static void render_fire(void)
 {
     for (int y = 0; y < FIRE_HEIGHT; y++) {
         for (int x = 0; x < FIRE_WIDTH; x++) {
