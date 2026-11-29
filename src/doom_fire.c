@@ -6,28 +6,24 @@
 #define FIRE_WIDTH 80
 #define FIRE_HEIGHT 40
 
-int fire[HEIGHT][WIDTH];
+int fire_pixel_color[FIRE_HEIGHT][FIRE_WIDTH];
 
-void initialize_fire(void)
-{
-    for (int y = 0; y < HEIGHT; y++)
-        for (int x = 0; x < WIDTH; x++)
-            fire[y][x] = 0;
+void initialize_fire_pixel_color(void) {
+    for (int y = 0; y < FIRE_HEIGHT; y++)
+        for (int x = 0; x < FIRE_WIDTH; x++)
+            fire_pixel_color[y][x] = 0;
 
-    // Bottom row is the fire source.
+    // The pixels in the bottom row act as the fire source.
     for (int x = 0; x < WIDTH; x++)
-        fire[HEIGHT - 1][x] = FIRE_COLORS - 1;
+        fire_pixel_color[FIRE_HEIGHT - 1][x] = 36;
 }
 
-void update_fire(void)
-{
-    for (int y = 0; y < HEIGHT - 1; y++)
-    {
-        for (int x = 0; x < WIDTH; x++)
-        {
-            int below = fire[y + 1][x];
+void update_fire_pixel_color(void) {
+    for (int y = FIRE_HEIGHT; y >= 0; y--) {
+        for (int x = 0; x < FIRE_WIDTH; x++) {
+            int below_pixel_color = fire_pixel_color[y + 1][x];
 
-            int decay = rand() % 3;
+            int decay = rand() % 3; // Cooling Amount
             int new_x = x - decay + 1;
 
             if (new_x < 0)
