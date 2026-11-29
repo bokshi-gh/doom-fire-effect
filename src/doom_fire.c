@@ -1,10 +1,50 @@
-#include <stdio.h>
+#include "raylib.h"
+
 #include <stdlib.h>
 #include <time.h>
-#include <unistd.h>
 
 #define FIRE_WIDTH 80
 #define FIRE_HEIGHT 40
+
+const unsigned char color_pallete[][3] = {
+  {7,7,7},
+  {31,7,7},
+  {47,15,7},
+  {71,15,7},
+  {87,23,7},
+  {103,31,7},
+  {119,31,7},
+  {143,39,7},
+  {159,47,7},
+  {175,63,7},
+  {191,71,7},
+  {199,71,7},
+  {223,79,7},
+  {223,87,7},
+  {223,87,7},
+  {215,95,7},
+  {215,95,7},
+  {215,103,15},
+  {207,111,15},
+  {207,119,15},
+  {207,127,15},
+  {207,135,23},
+  {199,135,23},
+  {199,143,23},
+  {199,151,31},
+  {191,159,31},
+  {191,159,31},
+  {191,167,39},
+  {191,167,39},
+  {191,175,47},
+  {183,175,47},
+  {183,183,47},
+  {183,183,55},
+  {207,207,111},
+  {223,223,159},
+  {239,239,199},
+  {255,255,255}
+};
 
 int fire_pixel_color[FIRE_HEIGHT][FIRE_WIDTH];
 
@@ -29,70 +69,43 @@ void update_fire_pixel_color(void) {
             if (new_x < 0)
                 new_x = 0;
 
-            if (new_x >= WIDTH)
-                new_x = WIDTH - 1;
+            if (new_x >= FIRE_WIDTH)
+                new_x = FIRE_WIDTH - 1;
 
-            int heat = below - (rand() % 3);
+            int color = below_pixel_color - (rand() % 3);
 
-            if (heat < 0)
-                heat = 0;
+            if (color < 0)
+                color = 0;
 
-            fire[y][new_x] = heat;
+            fire[y][new_x] = color_pallete[color];
         }
     }
 }
 
-void render_fire(void)
-{
-    // ANSI terminal colors.
-    const char *colors[] = {
-        "\033[30m", // Black
-        "\033[31m", // Red
-        "\033[91m", // Bright red
-        "\033[33m", // Yellow
-        "\033[93m", // Bright yellow
-        "\033[97m"  // White
-    };
+void render_fire_pixel_color(void) {
 
-    printf("\033[H");
-
-    for (int y = 0; y < HEIGHT; y++)
-    {
-        for (int x = 0; x < WIDTH; x++)
-        {
-            int heat = fire[y][x];
-
-            int color = heat * 6 / FIRE_COLORS;
-
-            if (color > 5)
-                color = 5;
-
-            printf("%s%c", colors[color],
-                   heat > 0 ? '#' : ' ');
-        }
-
-        printf("\033[0m\n");
-    }
-
-    fflush(stdout);
 }
 
-int main(void)
-{
-    srand(time(NULL));
+int main(void) {
+    InitWindow(FIRE_WIDTH, FIRE_HEIGHT, "Doom Fire Effect");
 
-    printf("\033[2J");
+    SetTargetFPS(60);
 
-    initialize_fire();
+    initialize_fire_pixel_color();
 
-    while (1)
+    while (!WindowShouldClose())
     {
-        update_fire();
-        render_fire();
+        BeginDrawing();
 
-        usleep(50000);
+        ClearBackground(RAYWHITE);
+
+        update_fire_pixel_color();
+        render_fire_pixel_color();
+
+        EndDrawing();
     }
+
+    CloseWindow();
 
     return 0;
 }
-
