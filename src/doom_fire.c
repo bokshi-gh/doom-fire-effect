@@ -46,21 +46,22 @@ void update_fire(void) {
             // Get heat intensity from the cell below.
             int below_intensity = fire[y + 1][x];
 
-            // Generate random horizontal displacement (0, 1, or 2).
+            // Calculate the destination column with a random horizontal shift.
             int drift = rand() % 3;
-            int new_x = x - drift + 1;
-
-            // Keep the destination column within the fire grid.
+            int new_x = x - drift + 1; // Shifts either to x + 1, x, or x - 1.
+            
+            // Clamp the destination column to the fire grid boundaries.
             if (new_x < 0)
                 new_x = 0;
-
+            
             if (new_x >= FIRE_WIDTH)
                 new_x = FIRE_WIDTH - 1;
 
             // Randomly reduce heat intensity by 0 or 1.
             int decay = rand() % 2;
 
-            // Propagate heat from the row below to the current row.
+            // Transfer heat from the cell below to a randomly shifted cell in the current row,
+            // reducing its intensity by the decay value.
             if (below_intensity - decay >= 0) {
                 fire[y][new_x] = below_intensity - decay;
             }
