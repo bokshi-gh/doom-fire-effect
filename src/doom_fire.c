@@ -39,7 +39,7 @@ void initialize_fire(void) {
 }
 
 void update_fire(void) {
-    // Propagate fire from bottom to top.
+    // Propagate fire from bottom to top, starting at the second-last row since the bottom row is the heat source.
     for (int y = FIRE_HEIGHT - 2; y >= 0; y--) {
         for (int x = 0; x < FIRE_WIDTH; x++) {
 
@@ -53,7 +53,6 @@ void update_fire(void) {
             // Clamp the destination column to the fire grid boundaries.
             if (new_x < 0)
                 new_x = 0;
-            
             if (new_x >= FIRE_WIDTH)
                 new_x = FIRE_WIDTH - 1;
 
@@ -61,7 +60,7 @@ void update_fire(void) {
             int decay = rand() % 2;
 
             // Transfer heat from the cell below to a randomly shifted cell in the current row,
-            // reducing its intensity by the decay value.
+            // with its intensity reduced by the decay value.
             if (below_intensity - decay >= 0) {
                 fire[y][new_x] = below_intensity - decay;
             }
