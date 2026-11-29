@@ -39,8 +39,8 @@ void initialize_fire(void) {
 }
 
 void update_fire(void) {
-    // Propagate fire from bottom to top, starting at the second-last row since the bottom row is the heat source.
-    for (int y = FIRE_HEIGHT - 2; y >= 0; y--) {
+        // Propagate fire from bottom to top.
+        // Start from the second-last row since the bottom row is the heat source.    for (int y = FIRE_HEIGHT - 2; y >= 0; y--) {
         for (int x = 0; x < FIRE_WIDTH; x++) {
 
             // Get heat intensity from the cell below.
