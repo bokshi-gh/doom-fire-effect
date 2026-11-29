@@ -3,68 +3,53 @@
 #include <stdlib.h>
 #include <time.h>
 
-#define FIRE_WIDTH 80
-#define FIRE_HEIGHT 40
+#define FIRE_WIDTH  320
+#define FIRE_HEIGHT 180
 
-const unsigned char color_pallete[][3] = {
-  {7,7,7},
-  {31,7,7},
-  {47,15,7},
-  {71,15,7},
-  {87,23,7},
-  {103,31,7},
-  {119,31,7},
-  {143,39,7},
-  {159,47,7},
-  {175,63,7},
-  {191,71,7},
-  {199,71,7},
-  {223,79,7},
-  {223,87,7},
-  {223,87,7},
-  {215,95,7},
-  {215,95,7},
-  {215,103,15},
-  {207,111,15},
-  {207,119,15},
-  {207,127,15},
-  {207,135,23},
-  {199,135,23},
-  {199,143,23},
-  {199,151,31},
-  {191,159,31},
-  {191,159,31},
-  {191,167,39},
-  {191,167,39},
-  {191,175,47},
-  {183,175,47},
-  {183,183,47},
-  {183,183,55},
-  {207,207,111},
-  {223,223,159},
-  {239,239,199},
-  {255,255,255}
+#define SCALE 4
+
+#define WINDOW_WIDTH  (FIRE_WIDTH * SCALE)
+#define WINDOW_HEIGHT (FIRE_HEIGHT * SCALE)
+
+const unsigned char fire_palette[][3] = {
+    {7,7,7},     {31,7,7},    {47,15,7},   {71,15,7},   {87,23,7},
+    {103,31,7},  {119,31,7},  {143,39,7},  {159,47,7},  {175,63,7},
+    {191,71,7},  {199,71,7},  {223,79,7},  {223,87,7},  {223,87,7},
+    {215,95,7},  {215,95,7},  {215,103,15},{207,111,15},{207,119,15},
+    {207,127,15},{207,135,23},{199,135,23},{199,143,23},{199,151,31},
+    {191,159,31},{191,159,31},{191,167,39},{191,167,39},{191,175,47},
+    {183,175,47},{183,183,47},{183,183,55},{207,207,111},{223,223,159},
+    {239,239,199},{255,255,255}
 };
 
-int fire_pixel_color[FIRE_HEIGHT][FIRE_WIDTH];
+#define PALETTE_SIZE (sizeof(fire_palette) / sizeof(fire_palette[0]))
 
-void initialize_fire_pixel_color(void) {
-    for (int y = 0; y < FIRE_HEIGHT; y++)
-        for (int x = 0; x < FIRE_WIDTH; x++)
-            fire_pixel_color[y][x] = 0;
+int fire[FIRE_HEIGHT][FIRE_WIDTH];
 
-    // The pixels in the bottom row act as the fire source.
-    for (int x = 0; x < FIRE_WIDTH; x++)
-        fire_pixel_color[FIRE_HEIGHT - 1][x] = 36;
+void initialize_fire(void)
+{
+    for (int y = 0; y < FIRE_HEIGHT; y++) {
+        for (int x = 0; x < FIRE_WIDTH; x++) {
+            fire[y][x] = 0;
+        }
+    }
+
+    // Bottom row is the fire source.
+    for (int x = 0; x < FIRE_WIDTH; x++) {
+        fire[FIRE_HEIGHT - 1][x] = PALETTE_SIZE - 1;
+    }
 }
 
-void update_fire_pixel_color(void) {
+void update_fire(void)
+{
     for (int y = FIRE_HEIGHT - 2; y >= 0; y--) {
         for (int x = 0; x < FIRE_WIDTH; x++) {
-            int below_pixel_color = fire_pixel_color[y + 1][x];
 
-            int decay = rand() % 3; // Cooling Amount
-            int new_x = x - decay + 1;
+            int below_intensity = fire[y + 1][x];
+
+            // Random horizontal displacement.
+            int drift = rand() % 3;
+            int new_x = x - drift + 1;
 
             if (new_x < 0)
                 new_x = 0;
@@ -72,39 +57,64 @@ void update_fire_pixel_color(void) {
             if (new_x >= FIRE_WIDTH)
                 new_x = FIRE_WIDTH - 1;
 
-            int color = below_pixel_color - (rand() % 3);
+            // Random heat reduction.
+            int decay = (rand() % 3 == 0) ? 1 : 0;
+            int intensity = below_intensity - decay;
 
-            if (color < 0)
-                color = 0;
+            if (intensity < 0)
+                intensity = 0;
 
-            fire[y][new_x] = color_pallete[color];
+            fire[y][new_x] = intensity;
         }
     }
 }
 
-void render_fire_pixel_color(void) {
-  for (int y = FIRE_HEIGHT - 1; y >= 0; y--) {
-    for (int x = 0; x < FIRE_WIDTH; x++) {
-      DrawRectangle(x, y, 1, 1, color_pallete[fire_pixel_color[y][x]];
+void render_fire(void)
+{
+    for (int y = 0; y < FIRE_HEIGHT; y++) {
+        for (int x = 0; x < FIRE_WIDTH; x++) {
+
+            int intensity = fire[y][x];
+
+            const unsigned char *rgb = fire_palette[intensity];
+
+            Color color = {
+                rgb[0],
+                rgb[1],
+                rgb[2],
+                255
+            };
+
+            DrawRectangle(
+                x * SCALE,
+                y * SCALE,
+                SCALE,
+                SCALE,
+                color
+            );
+        }
     }
-  }
 }
 
-int main(void) {
-    InitWindow(FIRE_WIDTH, FIRE_HEIGHT, "Doom Fire Effect");
+int main(void)
+{
+    srand((unsigned int)time(NULL));
 
-    SetTargetFPS(60);
+    InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "Doom Fire Effect");
 
-    initialize_fire_pixel_color();
+    SetTargetFPS(20);
 
-    while (!WindowShouldClose())
-    {
+    initialize_fire();
+
+    while (!WindowShouldClose()) {
+
+        update_fire();
+
         BeginDrawing();
 
-        ClearBackground(RAYWHITE);
+        ClearBackground(BLACK);
 
-        update_fire_pixel_color();
-        render_fire_pixel_color();
+        render_fire();
 
         EndDrawing();
     }
