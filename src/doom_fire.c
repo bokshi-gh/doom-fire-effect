@@ -39,12 +39,10 @@ void initialize_fire(void) {
 }
 
 void update_fire(void) {
-    
     // Propagate fire from bottom to top.
     // Start from the second-last row since the bottom row is the heat source.
     for (int y = FIRE_HEIGHT - 2; y >= 0; y--) {
         for (int x = 0; x < FIRE_WIDTH; x++) {
-
             // Get heat intensity from the cell below.
             int below_intensity = fire[y + 1][x];
 
@@ -73,7 +71,6 @@ void update_fire(void) {
 void render_fire(void) {
     for (int y = 0; y < FIRE_HEIGHT; y++) {
         for (int x = 0; x < FIRE_WIDTH; x++) {
-
             int intensity = fire[y][x];
 
             const unsigned char *rgb = fire_palette[intensity];
@@ -106,7 +103,6 @@ int main(void) {
     initialize_fire();
 
     while (!WindowShouldClose()) {
-
         update_fire();
 
         BeginDrawing();
