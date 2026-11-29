@@ -25,8 +25,7 @@ const unsigned char fire_palette[][3] = {
 
 #define PALETTE_SIZE (sizeof(fire_palette) / sizeof(fire_palette[0]))
 
-void initialize_fire(void)
-{
+void initialize_fire(void) {
     for (int y = 0; y < FIRE_HEIGHT; y++) {
         for (int x = 0; x < FIRE_WIDTH; x++) {
             fire[y][x] = 0;
@@ -39,30 +38,29 @@ void initialize_fire(void)
     }
 }
 
-void update_fire(void)
-{
-    // Iterate from the second-last row toward the top.
+void update_fire(void) {
+    // Propagate fire from bottom to top.
     for (int y = FIRE_HEIGHT - 2; y >= 0; y--) {
         for (int x = 0; x < FIRE_WIDTH; x++) {
 
             // Get heat intensity from the cell below.
             int below_intensity = fire[y + 1][x];
 
-            // Random horizontal displacement (0, 1, or 2).
+            // Generate random horizontal displacement (0, 1, or 2).
             int drift = rand() % 3;
             int new_x = x - drift + 1;
 
-            // Keep the destination within the fire grid.
+            // Keep the destination column within the fire grid.
             if (new_x < 0)
                 new_x = 0;
 
             if (new_x >= FIRE_WIDTH)
                 new_x = FIRE_WIDTH - 1;
 
-            // Randomly decrease heat by 0 or 1.
+            // Randomly reduce heat intensity by 0 or 1.
             int decay = rand() % 2;
 
-            // Propagate the remaining heat upward.
+            // Propagate heat from the row below to the current row.
             if (below_intensity - decay >= 0) {
                 fire[y][new_x] = below_intensity - decay;
             }
@@ -70,8 +68,7 @@ void update_fire(void)
     }
 }
 
-void render_fire(void)
-{
+void render_fire(void) {
     for (int y = 0; y < FIRE_HEIGHT; y++) {
         for (int x = 0; x < FIRE_WIDTH; x++) {
 
