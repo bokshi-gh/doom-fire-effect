@@ -1,17 +1,21 @@
-CXX = g++
-CXXFLAGS = -Wall -Wextra -std=c++17
-LDFLAGS = -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
+CC = gcc
 
-TARGET = fire-doom
-SRC = fire-doom.cpp
+SRC = src/doom_fire.c
+TARGET = doom-fire
+INCLUDE = -Iinclude
+
+CFLAGS = -Wall -Wextra -std=c11 $(INCLUDE) $(shell pkg-config --cflags raylib)
+LIBS = $(shell pkg-config --libs raylib)
 
 all: $(TARGET)
 
 $(TARGET): $(SRC)
-	$(CXX) $(CXXFLAGS) $(SRC) -o $(TARGET) $(LDFLAGS)
+	$(CC) $(CFLAGS) $(SRC) -o $(TARGET) $(LIBS)
 
 run: $(TARGET)
 	./$(TARGET)
 
 clean:
 	rm -f $(TARGET)
+
+.PHONY: all run clean
