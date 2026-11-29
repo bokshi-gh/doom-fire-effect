@@ -54,7 +54,7 @@ void initialize_fire_pixel_color(void) {
             fire_pixel_color[y][x] = 0;
 
     // The pixels in the bottom row act as the fire source.
-    for (int x = 0; x < WIDTH; x++)
+    for (int x = 0; x < FIRE_WIDTH; x++)
         fire_pixel_color[FIRE_HEIGHT - 1][x] = 36;
 }
 
