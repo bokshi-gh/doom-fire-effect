@@ -98,7 +98,7 @@ int main(void) {
 
     InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "Doom Fire Effect");
 
-    SetTargetFPS(20);
+    SetTargetFPS(60);
 
     initialize_fire();
 
